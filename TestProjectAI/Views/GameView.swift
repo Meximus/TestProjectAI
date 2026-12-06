@@ -4,6 +4,9 @@ struct GameView: View {
     @State private var engine = GameEngine()
     @FocusState private var focused: Bool
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AuthService.self) private var auth
+    @State private var showAccount = false
+    @State private var signOutError: String?
 
     // Touch-drag bookkeeping.
     @State private var dragX = 0
@@ -68,7 +71,48 @@ struct GameView: View {
             .buttonStyle(.plain)
             .foregroundStyle(.white)
             .disabled(engine.phase != .playing && engine.phase != .paused)
+            accountButton
         }
+    }
+
+    private var accountButton: some View {
+        Button {
+            engine.pauseIfPlaying()
+            showAccount = true
+        } label: {
+            Image(systemName: "person.crop.circle.fill")
+                .font(.system(size: 18, weight: .bold))
+                .frame(width: 40, height: 40)
+                .background(.ultraThinMaterial.opacity(0.55), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel("Account")
+        .onChange(of: showAccount) { _, shown in
+            // Give keyboard input back to the game after the dialog closes.
+            if !shown { focused = true }
+        }
+        .confirmationDialog(accountTitle, isPresented: $showAccount, titleVisibility: .visible) {
+            Button("Log out", role: .destructive) {
+                do {
+                    try auth.signOut()
+                } catch {
+                    signOutError = AuthService.message(for: error)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Couldn't log out", isPresented: Binding(get: { signOutError != nil }, set: { if !$0 { signOutError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(signOutError ?? "")
+        }
+    }
+
+    private var accountTitle: String {
+        guard case .signedIn(let user) = auth.state else { return "Account" }
+        if let email = user.email, email != user.name { return "Signed in as \(user.name)\n\(email)" }
+        return "Signed in as \(user.name)"
     }
 
     private func stat(_ title: String, _ value: Int) -> some View {
@@ -348,4 +392,5 @@ private struct ControlButton: View {
 
 #Preview {
     GameView()
+        .environment(AuthService())
 }

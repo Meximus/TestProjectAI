@@ -9,9 +9,17 @@ import SwiftUI
 
 @main
 struct TestProjectAIApp: App {
+    @State private var auth: AuthService
+
+    init() {
+        FirebaseBootstrap.configureIfPossible()
+        _auth = State(initialValue: AuthService())
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(auth)
         }
     }
 }
