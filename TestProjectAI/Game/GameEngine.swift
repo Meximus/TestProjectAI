@@ -108,7 +108,9 @@ final class GameEngine {
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(8))
-                self?.tick()
+                // Stop once the engine is gone (e.g. GameView torn down on sign-out).
+                guard let self else { return }
+                self.tick()
             }
         }
     }

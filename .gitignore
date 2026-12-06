@@ -8,3 +8,6 @@ DerivedData/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Firebase config (per developer, see README)
+GoogleService-Info.plist
