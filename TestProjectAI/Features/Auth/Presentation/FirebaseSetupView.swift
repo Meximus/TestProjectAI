@@ -13,7 +13,7 @@ struct FirebaseSetupView: View {
                 Text("Firebase isn't configured")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.white)
-                Text("Add GoogleService-Info.plist to the TestProjectAI folder and rebuild. See the README for the steps.")
+                Text("Add GoogleService-Info.plist to the TestProjectAI/Resources folder and rebuild. See the README for the steps.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(0.75))
             }

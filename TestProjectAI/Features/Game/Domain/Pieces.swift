@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// A simple RGB color that is cheap to mix and convert (used heavily by the renderer).
 struct RGB: Equatable {
@@ -9,7 +9,6 @@ struct RGB: Equatable {
     }
     var lighter: RGB { mixed(with: .white, 0.45) }
     var darker: RGB { mixed(with: RGB(r: 0, g: 0, b: 0.08), 0.45) }
-    func color(_ opacity: Double = 1) -> Color { Color(red: r, green: g, blue: b).opacity(opacity) }
 
     static let white = RGB(r: 1, g: 1, b: 1)
     static let ash = RGB(r: 0.33, g: 0.35, b: 0.45)

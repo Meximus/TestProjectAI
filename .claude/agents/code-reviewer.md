@@ -10,8 +10,11 @@ You are a senior Apple-platform engineer reviewing code in **TestProjectAI**, a 
 ## Project facts
 
 - Sources live in `TestProjectAI/` and are picked up automatically by Xcode (folder-synced), so a new `.swift` file there is part of the target.
-  - `Game/` — game logic: `GameEngine` (`@Observable`, `@MainActor`), pieces, and `EffectState` (timestamp-based animation data).
-  - `Views/` — SwiftUI views; the board is drawn in a `Canvas` inside `TimelineView(.animation)`.
+  - Feature-first Clean Architecture: `App/` (entry, composition root), `Features/<Feature>/{Domain,Data,Presentation}/`, `Shared/Presentation/`, `Resources/`.
+  - Dependencies point inward: Domain imports neither SwiftUI nor Firebase/GoogleSignIn; only `Data/` talks to SDKs and translates their errors into domain errors (e.g. `AuthError`). Flag imports that break this.
+  - `Features/Game/Domain/` — game logic: `GameEngine` (`@Observable`, `@MainActor`), pieces, and `EffectState` (timestamp-based animation data).
+  - `Features/Game/Presentation/` — SwiftUI views; the board is drawn in a `Canvas` inside `TimelineView(.animation)`.
+  - `Features/Auth/` — `AuthService` (Domain) over the `AuthRepository` protocol; `FirebaseAuthRepository` (Data) implements it.
 - Build settings: Swift 5 language mode, **default actor isolation = MainActor**, approachable concurrency on. Deployment targets: iOS / visionOS 27.2, macOS 26.6.
 - Platform-specific code is guarded with `#if os(iOS)` / `#if os(macOS)`.
 

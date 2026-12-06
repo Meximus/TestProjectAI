@@ -97,7 +97,7 @@ struct GameView: View {
                 do {
                     try auth.signOut()
                 } catch {
-                    signOutError = AuthService.message(for: error)
+                    signOutError = AuthErrorMessage.text(for: error)
                 }
             }
             Button("Cancel", role: .cancel) {}
@@ -392,5 +392,5 @@ private struct ControlButton: View {
 
 #Preview {
     GameView()
-        .environment(AuthService())
+        .environment(AuthService(repository: nil))
 }
