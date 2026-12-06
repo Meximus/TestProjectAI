@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Merged into the generated Info.plist. Only what build settings can't express lives here. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<!-- Google Sign-In redirect: REVERSED_CLIENT_ID from GoogleService-Info.plist. Not a secret. -->
+			<key>CFBundleURLName</key>
+			<string>GoogleSignIn</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.168008349000-hrgv2hv6n0q1sed0ecsopih9e8a970ih</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

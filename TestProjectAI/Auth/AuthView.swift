@@ -12,6 +12,7 @@ struct AuthView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var isWorking = false
+    @State private var isGoogleWorking = false
     @State private var errorMessage: String?
     @State private var resetSentTo: String?
     @FocusState private var focus: Field?
@@ -47,6 +48,10 @@ struct AuthView: View {
                     }
 
                     primaryButton
+                    if mode != .reset {
+                        orDivider
+                        googleButton
+                    }
                     secondaryLinks
                 }
                 .padding(28)
@@ -120,8 +125,8 @@ struct AuthView: View {
     private var primaryButton: some View {
         Button(action: submit) {
             ZStack {
-                Text(primaryTitle).opacity(isWorking ? 0 : 1)
-                if isWorking { ProgressView().tint(.white) }
+                Text(primaryTitle).opacity(isWorking && !isGoogleWorking ? 0 : 1)
+                if isWorking && !isGoogleWorking { ProgressView().tint(.white) }
             }
             .font(.system(size: 20, weight: .heavy, design: .rounded))
             .frame(maxWidth: .infinity)
@@ -133,6 +138,38 @@ struct AuthView: View {
         .buttonStyle(.plain)
         .disabled(!canSubmit)
         .opacity(canSubmit ? 1 : 0.5)
+    }
+
+    private var orDivider: some View {
+        HStack(spacing: 10) {
+            Rectangle().fill(.white.opacity(0.2)).frame(height: 1)
+            Text("or").font(.footnote.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
+            Rectangle().fill(.white.opacity(0.2)).frame(height: 1)
+        }
+    }
+
+    private var googleButton: some View {
+        Button(action: signInWithGoogle) {
+            HStack(spacing: 10) {
+                Text("G")
+                    .font(.system(size: 18, weight: .black, design: .rounded))
+                    .foregroundStyle(LinearGradient(colors: [.blue, .red, .yellow, .green],
+                                                    startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 26, height: 26)
+                    .background(.white, in: Circle())
+                Text("Continue with Google")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                if isGoogleWorking { ProgressView().tint(.white) }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .background(.white.opacity(0.1), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 1))
+            .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
+        .disabled(isWorking)
+        .accessibilityLabel("Continue with Google")
     }
 
     @ViewBuilder private var secondaryLinks: some View {
@@ -194,10 +231,31 @@ struct AuthView: View {
         password = ""
     }
 
+    private func signInWithGoogle() {
+        guard !isWorking else { return }
+        focus = nil
+        errorMessage = nil
+        resetSentTo = nil
+        isWorking = true
+        isGoogleWorking = true
+        Task {
+            defer { isWorking = false; isGoogleWorking = false }
+            do {
+                // `false` means the player cancelled the Google sheet: stay here quietly.
+                try await auth.signInWithGoogle()
+            } catch {
+                let message = AuthService.message(for: error, context: .google)
+                errorMessage = message
+                AccessibilityNotification.Announcement(message).post()
+            }
+        }
+    }
+
     private func submit() {
         guard canSubmit else { return }
         focus = nil
         errorMessage = nil
+        resetSentTo = nil
         isWorking = true
         let mode = mode, email = trimmedEmail, password = password, name = name
         Task {

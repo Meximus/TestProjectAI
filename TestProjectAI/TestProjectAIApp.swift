@@ -20,6 +20,10 @@ struct TestProjectAIApp: App {
         WindowGroup {
             ContentView()
                 .environment(auth)
+                .onOpenURL { url in
+                    // Google Sign-In returns to the app through its reversed-client-ID URL scheme.
+                    _ = AuthService.handle(url: url)
+                }
         }
     }
 }
