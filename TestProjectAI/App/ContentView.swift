@@ -36,5 +36,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environment(AuthService())
+        .environment(AuthService(repository: nil))
 }

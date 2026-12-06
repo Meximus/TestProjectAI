@@ -244,7 +244,7 @@ struct AuthView: View {
                 // `false` means the player cancelled the Google sheet: stay here quietly.
                 try await auth.signInWithGoogle()
             } catch {
-                let message = AuthService.message(for: error, context: .google)
+                let message = AuthErrorMessage.text(for: error, context: .google)
                 errorMessage = message
                 AccessibilityNotification.Announcement(message).post()
             }
@@ -271,12 +271,12 @@ struct AuthView: View {
                     resetSentTo = email
                 }
             } catch {
-                let context: AuthService.ErrorContext = switch mode {
+                let context: AuthErrorContext = switch mode {
                 case .logIn: .logIn
                 case .signUp: .signUp
                 case .reset: .reset
                 }
-                let message = AuthService.message(for: error, context: context)
+                let message = AuthErrorMessage.text(for: error, context: context)
                 errorMessage = message
                 AccessibilityNotification.Announcement(message).post()
             }

@@ -12,8 +12,10 @@ struct TestProjectAIApp: App {
     @State private var auth: AuthService
 
     init() {
+        // Composition root: the only place that picks the Firebase implementation.
         FirebaseBootstrap.configureIfPossible()
-        _auth = State(initialValue: AuthService())
+        let repository: AuthRepository? = FirebaseBootstrap.isConfigured ? FirebaseAuthRepository() : nil
+        _auth = State(initialValue: AuthService(repository: repository))
     }
 
     var body: some Scene {
@@ -22,7 +24,7 @@ struct TestProjectAIApp: App {
                 .environment(auth)
                 .onOpenURL { url in
                     // Google Sign-In returns to the app through its reversed-client-ID URL scheme.
-                    _ = AuthService.handle(url: url)
+                    _ = FirebaseAuthRepository.handle(url: url)
                 }
         }
     }
