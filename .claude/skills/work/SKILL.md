@@ -21,7 +21,6 @@ Input: a Jira key such as `SCRUM-12` (in `$ARGUMENTS`). If none is given, list t
     -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "${TMPDIR:-/tmp}/work-dd" build 2>&1 | grep -E "error:|BUILD"
   ```
-  Also build `-destination 'platform=macOS'` when shared or macOS code changed.
 
 ## Hard rules
 
