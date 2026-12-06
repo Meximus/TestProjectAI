@@ -6,7 +6,7 @@ Prism Drop: a SwiftUI falling-blocks game for iPhone and iPad (iOS 27.2+, Xcode 
 
 ## Build and run
 
-The active developer directory is Command Line Tools, so `xcodebuild` and `xcrun simctl` fail unless every Xcode command is prefixed with `DEVELOPER_DIR`:
+On this machine the active developer directory is Command Line Tools, so `xcodebuild` and `xcrun simctl` fail unless every Xcode command is prefixed with `DEVELOPER_DIR`:
 
 ```
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
@@ -15,9 +15,14 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
   -derivedDataPath "${TMPDIR:-/tmp}/work-dd" build 2>&1 | grep -E "error:|BUILD"
 ```
 
-- To run the app, build with `-destination 'id=<simulator-udid>'`, then use `xcrun simctl install`, `launch` and `io <udid> screenshot` (all with the same `DEVELOPER_DIR` prefix). The bundle ID is `com.test.TestProjectAI`.
+- To run on a simulator (all commands with the same `DEVELOPER_DIR` prefix): find a booted device with `xcrun simctl list devices booted`, build with `-destination 'id=<udid>'`, then:
+  ```
+  xcrun simctl install <udid> "${TMPDIR:-/tmp}/work-dd/Build/Products/Debug-iphonesimulator/TestProjectAI.app"
+  xcrun simctl launch <udid> com.test.TestProjectAI
+  xcrun simctl io <udid> screenshot <output.png>
+  ```
 - The app is iOS-only (`SUPPORTED_PLATFORMS = iphoneos iphonesimulator`). There is no test target and no linter yet.
-- Dependencies come from SPM: firebase-ios-sdk 12.x and GoogleSignIn-iOS 10.x. They are declared in `TestProjectAI.xcodeproj/project.xcproj` and pinned in `project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
+- Dependencies come from SPM: firebase-ios-sdk 12.x and GoogleSignIn-iOS 10.x. They are declared in `TestProjectAI.xcodeproj/project.xcproj` and pinned in `TestProjectAI.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
 
 ## Project file and sources
 
